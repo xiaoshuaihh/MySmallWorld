@@ -1,6 +1,8 @@
 package com.example.mysmallworld.ui.screens
 
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mysmallworld.compositionLocal.LocalUserViewModel
+import com.example.mysmallworld.model.getNowTime
 import com.example.mysmallworld.ui.components.HomeTodayDiary
 import com.example.mysmallworld.ui.components.SwiperContent
 import com.example.mysmallworld.ui.theme.Orange
@@ -30,6 +33,7 @@ import com.example.mysmallworld.viewmodel.UserViewModel
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import kotlinx.coroutines.launch
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun HomeScreen(
     onNavigateToLogin: () -> Unit,
@@ -47,7 +51,8 @@ fun HomeScreen(
             openMenu = homeViewModel.openMenu,
             updateOpenMenu = homeViewModel::updateOpenMenu,
             menuList = homeViewModel.menuList,
-            onNavigateToUpdateHomeImages = onNavigateToUpdateHomeImages
+            onNavigateToUpdateHomeImages = onNavigateToUpdateHomeImages,
+            onNavigateToKeepDiary = onNavigateToKeepDiary
         )
 
         Column(modifier = Modifier.fillMaxSize()) {
@@ -80,6 +85,7 @@ fun HomeScreen(
 
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun HomeTopAppBar(
     onNavigateToLogin: () -> Unit,
@@ -87,7 +93,8 @@ fun HomeTopAppBar(
     openMenu: Boolean,
     updateOpenMenu: (Boolean) -> Unit,
     menuList: List<String>,
-    onNavigateToUpdateHomeImages: () -> Unit
+    onNavigateToUpdateHomeImages: () -> Unit,
+    onNavigateToKeepDiary: (String) -> Unit
 ) {
 
     val systemUiController = rememberSystemUiController()
@@ -152,7 +159,8 @@ fun HomeTopAppBar(
                                             onNavigateToUpdateHomeImages()
                                         }
                                         "写日记" -> {
-                                            //TODO 写日记
+                                            val date = getNowTime().substring(0, 10)
+                                            onNavigateToKeepDiary(date)
                                         }
                                     }
                                 },

@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit
 
 object Network {
 
-    //mock 数据请求 url  ddd
+    //mock 数据请求 url
     private const val localUrl = "http://127.0.0.1:5000"
     private const val testUrl = "http://192.168.31.83:5000/"
     private const val baseUrl = "https://www.hushuai.com/smallworldapi/"

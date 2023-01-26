@@ -30,8 +30,14 @@ class DiaryViewModel(): ViewModel() {
     var todayDate by mutableStateOf("")
         private set
 
+    private var todayDateFormatted by mutableStateOf("")
+
     fun updateTodayDate(new: String) {
         todayDate = new
+    }
+
+    fun updateTodayDateFormatted(new: String) {
+        todayDateFormatted = new
     }
 
     var keepingDate by mutableStateOf("")
@@ -41,15 +47,37 @@ class DiaryViewModel(): ViewModel() {
         keepingDate = new
     }
 
-    var keepingWeather by mutableStateOf("晴")
+    var weatherList = listOf(
+        "晴☀","多云\uD83C\uDF25","阴☁","雨\uD83C\uDF27","雷阵雨⛈","雪\uD83C\uDF28"
+    )
+
+    var keepingWeather by mutableStateOf("晴☀")
         private set
+
+    var changingWeather by mutableStateOf(false)
+        private set
+
+    fun updateChangingWeather(new: Boolean) {
+        changingWeather = new
+    }
 
     fun updateKeepingWeather(new: String) {
         keepingWeather = new
     }
 
+    var moodList = listOf(
+        "开心\uD83D\uDE03","冷漠\uD83D\uDE10","伤心\uD83D\uDE12","沮丧\uD83D\uDE2D","生气\uD83D\uDE20"
+    )
+
     var keepingMood by mutableStateOf("开心\uD83D\uDE03")
         private set
+
+    var changingMood by mutableStateOf(false)
+        private set
+
+    fun updateChangingMood(new: Boolean) {
+        changingMood = new
+    }
 
     fun updateKeepingMood(new: String) {
         keepingMood = new
@@ -57,6 +85,11 @@ class DiaryViewModel(): ViewModel() {
 
     //日记内容
     var keepingDiary by mutableStateOf("")
+        private set
+
+    fun updateKeepingDiary(new: String) {
+        keepingDiary = new
+    }
 
     var keepingDiaryImageUrl by mutableStateOf("")
         private set
@@ -71,6 +104,36 @@ class DiaryViewModel(): ViewModel() {
 
     var updatingDiary by mutableStateOf(false)
         private set
+
+    suspend fun getDiary(date: String) {
+        if (userName == "") {
+            return
+        }
+        keepingDiary = "加载中..."
+        val res = diaryService.getDiary(userName, date)
+        if (res.code != 0) {
+            Log.i("ERROR","get diary error ${res.code}: ${res.message}")
+            keepingDiary = ""
+        } else {
+            if (res.diaryText == "") {
+                keepingDiary = ""
+            } else {
+                keepingDiary = res.diaryText
+                keepingMood = res.mood
+                keepingWeather = res.weather
+                keepingDiaryImageUrl = res.diaryImage
+            }
+        }
+    }
+
+    suspend fun getTodayDiary() {
+        if (userName == "") {
+            todayDiary = "请登录后再查看日记哦！"
+            return
+        }
+        getDiary(todayDateFormatted)
+        todayDiary = keepingDiary
+    }
 
     suspend fun updateDiary() {
         if (keepingDiary == "") {

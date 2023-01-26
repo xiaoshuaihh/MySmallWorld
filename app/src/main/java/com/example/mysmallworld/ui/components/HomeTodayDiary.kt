@@ -11,6 +11,7 @@ import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,6 +26,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mysmallworld.ui.theme.Wheat1
 import com.example.mysmallworld.viewmodel.DiaryViewModel
 import com.example.mysmallworld.R
+import com.example.mysmallworld.model.getNowTime
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -41,18 +43,21 @@ fun HomeTodayDiary(
 
     val diaryViewModel: DiaryViewModel = viewModel()
 
-    DisposableEffect(userName) {
-
+    LaunchedEffect(userName) {
         diaryViewModel.updateUserName(userName)
+
+        val date = getNowTime().substring(0, 10)
+        diaryViewModel.updateTodayDateFormatted(date)
+        diaryViewModel.getTodayDiary()
+    }
+
+    DisposableEffect(userName) {
 
         val timer = Timer()
 
         timer.schedule(object : TimerTask() {
             override fun run() {
-                val current = LocalDateTime.now()
-
-                val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS")
-                val formatted = current.format(formatter)
+                val formatted = getNowTime()
                 val formattedDate = "${formatted.substring(0,4)}年${formatted.substring(5,7)}月${formatted.substring(8,10)}日"
                 diaryViewModel.updateTodayDate(formattedDate)
             }
@@ -67,12 +72,10 @@ fun HomeTodayDiary(
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
             .clickable {
-                val current = LocalDateTime.now()
-
-                val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS")
-                val formatted = current.format(formatter)
-                val date = formatted.substring(0,10)
-                onNavigateToKeepDiary(date)
+                if (userName != "") {
+                    val date = getNowTime().substring(0, 10)
+                    onNavigateToKeepDiary(date)
+                }
             }
             .background(Wheat1)
             .fillMaxWidth()
@@ -98,7 +101,9 @@ fun HomeTodayDiary(
                 Text(text = diaryViewModel.todayDate, color = Color.Black, fontSize = 20.sp)
             }
             Column(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 8.dp),
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(

@@ -3,13 +3,17 @@ package com.example.mysmallworld.model.service
 import com.example.mysmallworld.model.Network
 import com.example.mysmallworld.model.entity.BaseResponse
 import com.example.mysmallworld.model.entity.DiaryEntity
+import com.example.mysmallworld.model.entity.GetDiaryResponse
 import okhttp3.MultipartBody
-import retrofit2.http.Body
-import retrofit2.http.Multipart
-import retrofit2.http.POST
-import retrofit2.http.Part
+import retrofit2.http.*
 
 interface DiaryService {
+
+    @GET("diary/getDiary")
+    suspend fun getDiary(
+        @Query("userName") userName: String,
+        @Query("date") date: String
+    ): GetDiaryResponse
 
     @POST("diary/updateDiary")
     suspend fun updateDiary(

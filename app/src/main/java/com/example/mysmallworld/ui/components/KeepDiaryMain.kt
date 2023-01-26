@@ -10,18 +10,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddPhotoAlternate
-import androidx.compose.material.icons.filled.HideImage
-import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,38 +23,47 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.modifier.modifierLocalConsumer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.constraintlayout.compose.ConstraintLayout
-import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.mysmallworld.model.bitmapToFile
 import com.example.mysmallworld.ui.theme.*
-import com.example.mysmallworld.viewmodel.DiaryViewModel
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.PermissionStatus
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import com.google.accompanist.permissions.shouldShowRationale
-import com.google.accompanist.placeholder.PlaceholderHighlight
-import com.google.accompanist.placeholder.material.placeholder
-import com.google.accompanist.placeholder.material.shimmer
 import com.google.android.exoplayer2.util.Log
 import kotlinx.coroutines.launch
+import java.io.File
+import kotlin.reflect.KSuspendFunction0
+import kotlin.reflect.KSuspendFunction1
 
 @RequiresApi(Build.VERSION_CODES.P)
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
 fun KeepDiaryMain(
     date: String,
-    userName: String
+    userName: String,
+    updateUserName: (String) -> Unit,
+    getDiary: KSuspendFunction1<String, Unit>,
+    updateKeepingDate: (String) -> Unit,
+    changeUpdateImage: (File?) -> Unit,
+    keepingDate: String,
+    keepingWeather: String,
+    keepingMood: String,
+    keepingDiary: String,
+    updateKeepingDiary: (String) -> Unit,
+    keepingDiaryImageUrl: String,
+    updatingDiary: Boolean,
+    updateImage: File?,
+    updateDiary: KSuspendFunction0<Unit>,
+    updateChangingWeather: (Boolean) -> Unit,
+    updateChangingMood: (Boolean) -> Unit
 ) {
 
-    val diaryViewModel: DiaryViewModel = viewModel()
     val coroutineScope = rememberCoroutineScope()
 
     val permissionState = rememberMultiplePermissionsState(
@@ -128,8 +131,10 @@ fun KeepDiaryMain(
     }
 
     LaunchedEffect(Unit) {
-        diaryViewModel.updateUserName(userName)
+        updateUserName(userName)
+        updateKeepingDate(date)
         permissionCheck()
+        getDiary(date)
     }
 
     var imageUri by remember {
@@ -151,13 +156,9 @@ fun KeepDiaryMain(
             val source = ImageDecoder.createSource(context.contentResolver, it)
             bitmap.value = ImageDecoder.decodeBitmap(source)
             if (bitmap.value != null) {
-                diaryViewModel.changeUpdateImage(bitmapToFile(bitmap.value!!, context))
+                changeUpdateImage(bitmapToFile(bitmap.value!!, context))
             }
         }
-    }
-
-    LaunchedEffect(Unit) {
-        diaryViewModel.updateKeepingDate(date)
     }
 
 
@@ -190,14 +191,14 @@ fun KeepDiaryMain(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(text = "日期：${diaryViewModel.keepingDate}", fontSize = 16.sp)
-                            Text(text = "天气：${diaryViewModel.keepingWeather}", fontSize = 16.sp)
+                            Text(text = "日期：${keepingDate}", fontSize = 16.sp)
+                            Text(text = "天气：${keepingWeather}", fontSize = 16.sp)
                         }
 
                         Spacer(modifier = Modifier.height(6.dp))
 
                         Row(modifier = Modifier.fillMaxWidth()) {
-                            Text(text = "整体心情：${diaryViewModel.keepingMood}", fontSize = 16.sp)
+                            Text(text = "整体心情：${keepingMood}", fontSize = 16.sp)
                         }
 
                         Spacer(modifier = Modifier.height(12.dp))
@@ -219,8 +220,8 @@ fun KeepDiaryMain(
 
                 item {
                     OutlinedTextField(
-                        value = diaryViewModel.keepingDiary,
-                        onValueChange = { diaryViewModel.keepingDiary = it },
+                        value = keepingDiary,
+                        onValueChange = { updateKeepingDiary(it) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height((maxHeight * 0.5).dp)
@@ -239,16 +240,16 @@ fun KeepDiaryMain(
                             focusedBorderColor = DodgerBlue,
                             unfocusedBorderColor = DodgerBlue
                         ),
-                        enabled = !diaryViewModel.updatingDiary
+                        enabled = !updatingDiary
                     )
                 }
 
                 item {
                     Spacer(modifier = Modifier.height(16.dp))
-                    if (diaryViewModel.updateImage == null) {
-                        if (diaryViewModel.keepingDiaryImageUrl != "") {
+                    if (updateImage == null) {
+                        if (keepingDiaryImageUrl != "") {
                             AsyncImage(
-                                model = diaryViewModel.keepingDiaryImageUrl,
+                                model = keepingDiaryImageUrl,
                                 contentDescription = null,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp)),
@@ -284,14 +285,14 @@ fun KeepDiaryMain(
                         Button(
                             onClick = {
                                 coroutineScope.launch {
-                                    diaryViewModel.updateDiary()
+                                    updateDiary()
                                 }
                             },
                             elevation = null,
                             colors = ButtonDefaults.buttonColors(
                                 backgroundColor = Purple500
                             ),
-                            enabled = !diaryViewModel.updatingDiary
+                            enabled = !updatingDiary
                         ) {
                             Text(
                                 text = "保存并上传",
@@ -309,7 +310,7 @@ fun KeepDiaryMain(
                             onClick = {
                                 launcher.launch("image/*")
                             },
-                            enabled = !diaryViewModel.updatingDiary
+                            enabled = !updatingDiary
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Image,
@@ -320,11 +321,11 @@ fun KeepDiaryMain(
                         Spacer(modifier = Modifier.width(8.dp))
                         IconButton(
                             onClick = {
-                                diaryViewModel.changeUpdateImage(null)
+                                changeUpdateImage(null)
                                 imageUri = null
                                 bitmap.value = null
                             },
-                            enabled = !diaryViewModel.updatingDiary
+                            enabled = !updatingDiary
                         ) {
                             Icon(
                                 imageVector = Icons.Default.HideImage,
@@ -333,6 +334,38 @@ fun KeepDiaryMain(
                             )
                         }
                     }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        IconButton(
+                            onClick = {
+                                updateChangingMood(true)
+                            },
+                            enabled = !updatingDiary
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Mood,
+                                contentDescription = null,
+                                modifier = Modifier.height(32.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        IconButton(
+                            onClick = {
+                                updateChangingWeather(true)
+                            },
+                            enabled = !updatingDiary
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.CloudCircle,
+                                contentDescription = null,
+                                modifier = Modifier.height(32.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(4.dp))
+                    }
+
                 }
 
                 
