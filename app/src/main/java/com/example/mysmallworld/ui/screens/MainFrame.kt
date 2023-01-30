@@ -29,7 +29,8 @@ fun MainFrame(
     onNavigateToMineSetting: () -> Unit,
     onNavigateToMineGobangHistory: () -> Unit,
     onNavigateToUpdateHomeImages: () -> Unit,
-    onNavigateToKeepDiary: (String) -> Unit
+    onNavigateToKeepDiary: (String) -> Unit,
+    onNavigateToDiaryBook: () -> Unit
 ) {
 
     val navigationItems = listOf(
@@ -83,7 +84,8 @@ fun MainFrame(
                 2 -> MineScreen(
                     onNavigateToLogin = onNavigateToLogin,
                     onNavigateToMineSetting = onNavigateToMineSetting,
-                    onNavigateToMineGobangHistory = onNavigateToMineGobangHistory
+                    onNavigateToMineGobangHistory = onNavigateToMineGobangHistory,
+                    onNavigateToDiaryBook = onNavigateToDiaryBook
                 )
             }
         }

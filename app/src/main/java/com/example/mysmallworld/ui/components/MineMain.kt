@@ -41,7 +41,8 @@ fun MineMain(
     updateHeadImage: (String) -> Unit,
     getHeadImage: KSuspendFunction0<Unit>,
     headImageMarginColor: Color,
-    getHeadImageMarginColor: KSuspendFunction0<Unit>
+    getHeadImageMarginColor: KSuspendFunction0<Unit>,
+    onNavigateToDiaryBook: () -> Unit
 ) {
 
     LaunchedEffect(userName) {
@@ -61,6 +62,7 @@ fun MineMain(
 
     val menus = listOf(
         MenuItem(R.drawable.history_icon, "历史棋局"),
+        MenuItem(R.drawable.book_diary_icon, "日记本"),
 
         MenuItem(R.drawable.setting_icon, "个人设置"),
         MenuItem(R.drawable.question_icon, "常见问题"),
@@ -182,6 +184,10 @@ fun MineMain(
                                         onNavigateToMineGobangHistory()
                                     }
                                     1 -> {
+                                        //日记本
+                                        onNavigateToDiaryBook()
+                                    }
+                                    2 -> {
                                         //个人设置
                                         onNavigateToMineSetting()
                                     }
@@ -232,12 +238,12 @@ fun MineMain(
                             )
                         }
 
-                        if (index != 0 ) {
+                        if (index != 1 ) {
                             Divider(color = Color(0xFFF5F5F5))
                         }
                     }
                 }
-                if (index == 0) {
+                if (index == 1) {
                     Spacer(modifier = Modifier
                         .fillMaxWidth()
                         .height(16.dp)

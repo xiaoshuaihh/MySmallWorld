@@ -52,7 +52,8 @@ import kotlin.reflect.KSuspendFunction1
 fun MineScreen(
     onNavigateToLogin: () -> Unit,
     onNavigateToMineSetting: () -> Unit,
-    onNavigateToMineGobangHistory: () -> Unit
+    onNavigateToMineGobangHistory: () -> Unit,
+    onNavigateToDiaryBook: () -> Unit
 ) {
 
     val userViewModel = LocalUserViewModel.current
@@ -71,7 +72,8 @@ fun MineScreen(
                 updateHeadImage = userViewModel::updateUserHeadImage,
                 getHeadImage = userViewModel::getHeadImage,
                 headImageMarginColor = userViewModel.headImageMarginColor,
-                getHeadImageMarginColor = userViewModel::getHeadImageMarginColor
+                getHeadImageMarginColor = userViewModel::getHeadImageMarginColor,
+                onNavigateToDiaryBook = onNavigateToDiaryBook
             )
         }
 

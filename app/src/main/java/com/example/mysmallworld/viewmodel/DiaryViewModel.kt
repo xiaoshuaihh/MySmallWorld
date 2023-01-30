@@ -117,6 +117,9 @@ class DiaryViewModel(): ViewModel() {
         } else {
             if (res.diaryText == "") {
                 keepingDiary = ""
+                keepingMood = "开心\uD83D\uDE03"
+                keepingWeather = "晴☀"
+                keepingDiaryImageUrl = ""
             } else {
                 keepingDiary = res.diaryText
                 keepingMood = res.mood

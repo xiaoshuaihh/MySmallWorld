@@ -33,4 +33,7 @@ sealed class Destinations(val route: String) {
     //写日记
     object KeepDiary: Destinations("KeepDiary")
 
+    //日记本
+    object DiaryBook: Destinations("DiaryBook")
+
 }

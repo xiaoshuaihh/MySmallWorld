@@ -77,6 +77,9 @@ fun NavHostApp() {
                     },
                     onNavigateToKeepDiary = { date ->
                         navController.navigate(Destinations.KeepDiary.route + "/$date")
+                    },
+                    onNavigateToDiaryBook = {
+                        navController.navigate(Destinations.DiaryBook.route)
                     }
                 )
             }
@@ -135,6 +138,21 @@ fun NavHostApp() {
                     },
                     date = it.arguments?.getString("date") ?:"",
                     userName = userViewModel.userInfo?.userName ?:""
+                )
+            }
+
+            //日记本
+            composable(
+                route = Destinations.DiaryBook.route
+            ) {
+                DiaryBookScreen(
+                    onClose = {
+                        navController.popBackStack()
+                    },
+                    userName = userViewModel.userInfo?.userName ?:"",
+                    onNavigateToKeepDiary = { date ->
+                        navController.navigate(Destinations.KeepDiary.route + "/$date")
+                    }
                 )
             }
 
