@@ -37,7 +37,6 @@ fun DiaryBookScreen(
 
     LaunchedEffect(userName) {
         diaryViewModel.updateUserName(userName)
-        diaryViewModel.updateKeepingDate(getNowTime().substring(0,10))
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -52,7 +51,9 @@ fun DiaryBookScreen(
             keepingDiary = diaryViewModel.keepingDiary,
             keepingDiaryImageUrl = diaryViewModel.keepingDiaryImageUrl,
             onNavigateToKeepDiary = onNavigateToKeepDiary,
-            getDiary = diaryViewModel::getDiary
+            getDiary = diaryViewModel::getDiary,
+            keepingDayOfWeek = diaryViewModel.keepingDayOfWeek,
+            updateKeepingDayOfWeek = diaryViewModel::updateKeepingDayOfWeek
         )
     }
 

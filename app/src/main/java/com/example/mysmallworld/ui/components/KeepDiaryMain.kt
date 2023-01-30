@@ -61,7 +61,9 @@ fun KeepDiaryMain(
     updateImage: File?,
     updateDiary: KSuspendFunction0<Unit>,
     updateChangingWeather: (Boolean) -> Unit,
-    updateChangingMood: (Boolean) -> Unit
+    updateChangingMood: (Boolean) -> Unit,
+    keepingDayOfWeek: String,
+    updateKeepingDayOfWeek: (String) -> Unit
 ) {
 
     val coroutineScope = rememberCoroutineScope()
@@ -133,6 +135,7 @@ fun KeepDiaryMain(
     LaunchedEffect(Unit) {
         updateUserName(userName)
         updateKeepingDate(date)
+        updateKeepingDayOfWeek(date)
         permissionCheck()
         getDiary(date)
     }
@@ -191,14 +194,14 @@ fun KeepDiaryMain(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(text = "日期：${keepingDate}", fontSize = 16.sp)
-                            Text(text = "天气：${keepingWeather}", fontSize = 16.sp)
+                            Text(text = "日期：$keepingDate $keepingDayOfWeek", fontSize = 16.sp)
+                            Text(text = "天气：$keepingWeather", fontSize = 16.sp)
                         }
 
                         Spacer(modifier = Modifier.height(6.dp))
 
                         Row(modifier = Modifier.fillMaxWidth()) {
-                            Text(text = "整体心情：${keepingMood}", fontSize = 16.sp)
+                            Text(text = "整体心情：$keepingMood", fontSize = 16.sp)
                         }
 
                         Spacer(modifier = Modifier.height(12.dp))

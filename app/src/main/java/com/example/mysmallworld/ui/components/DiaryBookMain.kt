@@ -1,6 +1,8 @@
 package com.example.mysmallworld.ui.components
 
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,6 +17,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.example.mysmallworld.model.getNowTime
 import com.example.mysmallworld.ui.theme.*
 import com.himanshoe.kalendar.Kalendar
 import com.himanshoe.kalendar.component.header.config.KalendarHeaderConfig
@@ -24,6 +27,7 @@ import com.himanshoe.kalendar.component.text.config.KalendarTextSize
 import com.himanshoe.kalendar.model.KalendarType
 import kotlin.reflect.KSuspendFunction1
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun DiaryBookMain(
     updateKeepingDate: (String) -> Unit,
@@ -33,11 +37,18 @@ fun DiaryBookMain(
     keepingDiary: String,
     keepingDiaryImageUrl: String,
     onNavigateToKeepDiary: (String) -> Unit,
-    getDiary: KSuspendFunction1<String, Unit>
+    getDiary: KSuspendFunction1<String, Unit>,
+    keepingDayOfWeek: String,
+    updateKeepingDayOfWeek: (String) -> Unit
 ) {
 
     LaunchedEffect(keepingDate) {
-        getDiary(keepingDate)
+        if (keepingDate == "") {
+            updateKeepingDate(getNowTime().substring(0,10))
+        } else {
+            updateKeepingDayOfWeek(keepingDate)
+            getDiary(keepingDate)
+        }
     }
 
     BoxWithConstraints(
@@ -69,19 +80,21 @@ fun DiaryBookMain(
                     .padding(16.dp)
             ) {
                 item {
-                    Column(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier
+                        .fillMaxWidth()
+                    ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(text = "日期：${keepingDate}", fontSize = 16.sp)
-                            Text(text = "天气：${keepingWeather}", fontSize = 16.sp)
+                            Text(text = "日期：$keepingDate $keepingDayOfWeek", fontSize = 16.sp)
+                            Text(text = "天气：$keepingWeather", fontSize = 16.sp)
                         }
 
                         Spacer(modifier = Modifier.height(6.dp))
 
                         Row(modifier = Modifier.fillMaxWidth()) {
-                            Text(text = "整体心情：${keepingMood}", fontSize = 16.sp)
+                            Text(text = "整体心情：$keepingMood", fontSize = 16.sp)
                         }
 
                         Spacer(modifier = Modifier.height(12.dp))

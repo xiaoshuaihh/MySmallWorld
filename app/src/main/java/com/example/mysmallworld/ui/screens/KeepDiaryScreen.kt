@@ -62,7 +62,9 @@ fun KeepDiaryScreen(
                 changeUpdateImage = diaryViewModel::changeUpdateImage,
                 getDiary = diaryViewModel::getDiary,
                 updateChangingMood = diaryViewModel::updateChangingMood,
-                updateChangingWeather = diaryViewModel::updateChangingWeather
+                updateChangingWeather = diaryViewModel::updateChangingWeather,
+                keepingDayOfWeek = diaryViewModel.keepingDayOfWeek,
+                updateKeepingDayOfWeek = diaryViewModel::updateKeepingDayOfWeek
             )
         }
         KeepingDiaryChangeWeatherAndMood(

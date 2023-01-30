@@ -8,6 +8,7 @@ import com.example.mysmallworld.model.entity.DiaryEntity
 import com.example.mysmallworld.model.service.DiaryService
 import com.google.android.exoplayer2.util.Log
 import kotlinx.coroutines.delay
+import kotlinx.datetime.toLocalDate
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
@@ -42,6 +43,23 @@ class DiaryViewModel(): ViewModel() {
 
     var keepingDate by mutableStateOf("")
         private set
+
+    var keepingDayOfWeek by mutableStateOf("")
+        private set
+
+    fun updateKeepingDayOfWeek(date: String) {
+        val keepingDayOfWeekEnglish = date.toLocalDate().dayOfWeek.name
+        keepingDayOfWeek = when (keepingDayOfWeekEnglish) {
+            "MONDAY" -> "星期一"
+            "TUESDAY" -> "星期二"
+            "WEDNESDAY" -> "星期三"
+            "THURSDAY" -> "星期四"
+            "FRIDAY" -> "星期五"
+            "SATURDAY" -> "星期六"
+            "SUNDAY" -> "星期日"
+            else -> ""
+        }
+    }
 
     fun updateKeepingDate(new: String) {
         keepingDate = new
