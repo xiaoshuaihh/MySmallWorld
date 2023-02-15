@@ -94,6 +94,14 @@ fun GobangBoard(
         mutableStateOf(0)
     }
 
+    LaunchedEffect(Unit) {
+        val sortedByStepBoardDescending = boardStatus.sortedByDescending {
+            it.step
+        }
+
+        clickTimes = sortedByStepBoardDescending[0].step
+    }
+
     LaunchedEffect(winStatus) {
         Log.d("=====", "winStatus: $winStatus")
 

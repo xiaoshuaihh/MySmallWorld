@@ -86,7 +86,27 @@ fun NavHostApp() {
 
             //登录页
             composable(
-                Destinations.Login.route
+                Destinations.Login.route,
+                enterTransition = {
+                    when (initialState.destination.route) {
+                        Destinations.Register.route -> {
+                            slideIntoContainer(AnimatedContentScope.SlideDirection.Right)
+                        }
+                        else -> {
+                            slideIntoContainer(AnimatedContentScope.SlideDirection.Left)
+                        }
+                    }
+                },
+                exitTransition = {
+                    when (targetState.destination.route) {
+                        Destinations.Register.route -> {
+                            slideOutOfContainer(AnimatedContentScope.SlideDirection.Left)
+                        }
+                        else -> {
+                            slideOutOfContainer(AnimatedContentScope.SlideDirection.Right)
+                        }
+                    }
+                }
             ) {
                 LoginScreen(
                     onClose = {
@@ -117,7 +137,13 @@ fun NavHostApp() {
 
             //我的小家 上传图片
             composable(
-                Destinations.HomeUpdateImages.route
+                Destinations.HomeUpdateImages.route,
+                enterTransition = {
+                    slideIntoContainer(AnimatedContentScope.SlideDirection.Left)
+                },
+                exitTransition = {
+                    slideOutOfContainer(AnimatedContentScope.SlideDirection.Right)
+                }
             ) {
                 HomeUpdateImagesScreen(
                     onClose = {
@@ -130,7 +156,13 @@ fun NavHostApp() {
             //写日记
             composable(
                 route = Destinations.KeepDiary.route + "/{date}",
-                arguments = listOf(navArgument("date") { type = NavType.StringType })
+                arguments = listOf(navArgument("date") { type = NavType.StringType }),
+                enterTransition = {
+                    slideIntoContainer(AnimatedContentScope.SlideDirection.Left)
+                },
+                exitTransition = {
+                    slideOutOfContainer(AnimatedContentScope.SlideDirection.Right)
+                }
             ) {
                 KeepDiaryScreen(
                     onClose = {
@@ -143,7 +175,27 @@ fun NavHostApp() {
 
             //日记本
             composable(
-                route = Destinations.DiaryBook.route
+                route = Destinations.DiaryBook.route,
+                enterTransition = {
+                    when (initialState.destination.route) {
+                        Destinations.HomeFrame.route -> {
+                            slideIntoContainer(AnimatedContentScope.SlideDirection.Left)
+                        }
+                        else -> {
+                            slideIntoContainer(AnimatedContentScope.SlideDirection.Right)
+                        }
+                    }
+                },
+                exitTransition = {
+                    when (targetState.destination.route) {
+                        Destinations.HomeFrame.route -> {
+                            slideOutOfContainer(AnimatedContentScope.SlideDirection.Right)
+                        }
+                        else -> {
+                            slideOutOfContainer(AnimatedContentScope.SlideDirection.Left)
+                        }
+                    }
+                }
             ) {
                 DiaryBookScreen(
                     onClose = {
@@ -197,7 +249,27 @@ fun NavHostApp() {
 
             //我的 历史棋局页
             composable(
-                Destinations.MineGobangHistory.route
+                Destinations.MineGobangHistory.route,
+                enterTransition = {
+                    when (initialState.destination.route) {
+                        Destinations.HomeFrame.route -> {
+                            slideIntoContainer(AnimatedContentScope.SlideDirection.Left)
+                        }
+                        else -> {
+                            slideIntoContainer(AnimatedContentScope.SlideDirection.Right)
+                        }
+                    }
+                },
+                exitTransition = {
+                    when (targetState.destination.route) {
+                        Destinations.HomeFrame.route -> {
+                            slideOutOfContainer(AnimatedContentScope.SlideDirection.Right)
+                        }
+                        else -> {
+                            slideOutOfContainer(AnimatedContentScope.SlideDirection.Left)
+                        }
+                    }
+                }
             ) {
                 MineGobangHistoryScreen(
                     onClose = {
@@ -214,7 +286,27 @@ fun NavHostApp() {
 
             //我的 个人设置页
             composable(
-                Destinations.MineSetting.route
+                Destinations.MineSetting.route,
+                enterTransition = {
+                    when (initialState.destination.route) {
+                        Destinations.HomeFrame.route -> {
+                            slideIntoContainer(AnimatedContentScope.SlideDirection.Left)
+                        }
+                        else -> {
+                            slideIntoContainer(AnimatedContentScope.SlideDirection.Right)
+                        }
+                    }
+                },
+                exitTransition = {
+                    when (targetState.destination.route) {
+                        Destinations.HomeFrame.route -> {
+                            slideOutOfContainer(AnimatedContentScope.SlideDirection.Right)
+                        }
+                        else -> {
+                            slideOutOfContainer(AnimatedContentScope.SlideDirection.Left)
+                        }
+                    }
+                }
             ) {
                 MineSettingScreen(
                     onClose = {
